@@ -494,9 +494,36 @@ export default function Credits() {
                       </h4>
                       {customer.items.map((item, idx) => (
                         <div key={idx} className="bg-white p-4 rounded-2xl border border-slate-200/60 shadow-sm flex justify-between items-center">
-                          <div>
-                            <p className="font-black text-slate-800 text-sm">{item.product_name || "Direct Loan"}</p>
-                            <p className="text-[10px] font-bold text-slate-400">{formatDT(item.created_at)}</p>
+                          <div className="min-w-0 flex-1 pr-3">
+                            <div className="flex flex-wrap items-center gap-2 mb-2">
+                              <p className="font-black text-slate-800 text-sm">
+                                {item.sale_id ? "Items taken on credit" : "Money borrowed"}
+                              </p>
+                              <span className={`text-[9px] font-black uppercase px-2 py-1 rounded-full ${item.sale_id ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-700"}`}>
+                                {item.sale_id ? "Goods" : "Cash"}
+                              </span>
+                            </div>
+                            <div className="space-y-1.5">
+                              {(Array.isArray(item.items) ? item.items : []).map((detail, detailIdx) => {
+                                const quantity = Number(detail.quantity || 1);
+                                const lineTotal = Number(detail.amount || 0);
+                                const unitPrice = quantity > 0 ? lineTotal / quantity : lineTotal;
+                                return (
+                                  <div key={detailIdx} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs">
+                                    <span className="font-bold text-slate-700">{detail.product_name || "Unspecified item"}</span>
+                                    <span className="text-slate-500 tabular-nums">
+                                      {quantity} × {formatMoney(unitPrice)} = <strong className="text-slate-800">{formatMoney(lineTotal)}</strong>
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                            <p className="text-[10px] font-bold text-slate-400 mt-2">{formatDT(item.created_at)}</p>
+                            <div className="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-[10px] font-bold">
+                              <span className="text-slate-500">Original: {formatMoney((item.items || []).reduce((sum, detail) => sum + Number(detail.amount || 0), 0))}</span>
+                              <span className="text-emerald-600">Paid: {formatMoney(item.total_paid || 0)}</span>
+                              <span className="text-blue-700">Balance: {formatMoney(remainingOf(item))}</span>
+                            </div>
                           </div>
                           <div className="text-right">
                             <p className="font-black text-slate-900">{formatMoney(remainingOf(item))}</p>
