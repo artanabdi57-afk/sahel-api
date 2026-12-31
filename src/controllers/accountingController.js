@@ -53,23 +53,34 @@ const postJournalEntry = async (req, res, next) => {
       return res.status(400).json({ message: "Provide between 2 and 200 journal lines." });
     }
 
+    const toCents = (value) => {
+      const raw = String(value === undefined || value === null || value === "" ? "0" : value).trim();
+      if (!/^\\d{1,14}(?:\\.\\d{1,2})?$/.test(raw)) return null;
+      const [whole, fraction = ""] = raw.split(".");
+      return BigInt(whole) * 100n + BigInt((fraction + "00").slice(0, 2));
+    };
     const normalizedLines = lines.map((line, index) => {
-      const debit = Number(line.debit || 0);
-      const credit = Number(line.credit || 0);
-      if (!line.account_id || !Number.isFinite(debit) || !Number.isFinite(credit) ||
-          debit < 0 || credit < 0 || !((debit > 0 && credit === 0) || (credit > 0 && debit === 0))) {
+      if (!line || typeof line !== "object" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(line.account_id || ""))) {
+        throw new Error("Invalid journal line at index " + index + ".");
+      }
+      const debitCents = toCents(line.debit);
+      const creditCents = toCents(line.credit);
+      if (debitCents === null || creditCents === null ||
+          !((debitCents > 0n && creditCents === 0n) || (creditCents > 0n && debitCents === 0n))) {
         throw new Error("Invalid journal line at index " + index + ".");
       }
       return {
         account_id: line.account_id,
         description: line.description ? String(line.description).slice(0, 500) : null,
-        debit: debit.toFixed(2),
-        credit: credit.toFixed(2)
+        debit: (debitCents / 100n).toString() + "." + (debitCents % 100n).toString().padStart(2, "0"),
+        credit: (creditCents / 100n).toString() + "." + (creditCents % 100n).toString().padStart(2, "0"),
+        debitCents,
+        creditCents
       };
     });
-    const debitCents = normalizedLines.reduce((sum, line) => sum + Math.round(Number(line.debit) * 100), 0);
-    const creditCents = normalizedLines.reduce((sum, line) => sum + Math.round(Number(line.credit) * 100), 0);
-    if (debitCents !== creditCents || debitCents <= 0) {
+    const debitTotal = normalizedLines.reduce((sum, line) => sum + line.debitCents, 0n);
+    const creditTotal = normalizedLines.reduce((sum, line) => sum + line.creditCents, 0n);
+    if (debitTotal !== creditTotal || debitTotal <= 0n) {
       return res.status(400).json({ message: "Journal debits and credits must balance and be greater than zero." });
     }
 
@@ -81,7 +92,7 @@ const postJournalEntry = async (req, res, next) => {
       p_reference_id: reference_id || null,
       p_idempotency_key: String(idempotency_key).trim(),
       p_created_by: req.user.staff_id || req.user.user_id || null,
-      p_lines: normalizedLines
+      p_lines: normalizedLines.map(({ debitCents, creditCents, ...line }) => line)
     });
     if (error) throw error;
     const result = Array.isArray(data) ? data[0] : data;
