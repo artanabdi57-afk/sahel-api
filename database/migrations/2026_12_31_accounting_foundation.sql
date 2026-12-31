@@ -166,10 +166,6 @@ begin
     raise exception 'Lines on posted or void journal entries cannot be changed.';
   end if;
 
-  if current_status in ('posted', 'void') then
-    raise exception 'Cannot add lines to a posted or void journal entry.';
-  end if;
-
   if tg_op = 'DELETE' then
     return old;
   end if;
