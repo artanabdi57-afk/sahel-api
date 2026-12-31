@@ -79,8 +79,15 @@ begin
     raise exception 'Journal is not balanced. Debits: %, credits: %.', v_debit_total, v_credit_total;
   end if;
 
-  select count(*), count(distinct requested.account_id)
-    into v_account_count, v_distinct_account_count
+  select count(*) into v_distinct_account_count
+  from (
+    select distinct x.account_id
+    from jsonb_to_recordset(p_lines) as x(
+      account_id uuid, debit numeric, credit numeric, description text
+    )
+  ) requested;
+
+  select count(*) into v_account_count
   from (
     select distinct x.account_id
     from jsonb_to_recordset(p_lines) as x(
