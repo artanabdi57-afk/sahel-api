@@ -87,7 +87,7 @@ create or replace function public.validate_accounting_journal_entry()
 returns trigger
 language plpgsql
 set search_path = public
-as $$
+as $
 declare
   line_count integer;
   debit_total numeric(18, 2);
@@ -111,13 +111,27 @@ begin
       debit_total, credit_total;
   end if;
 
-  if new.posted_at is null then
-    new.posted_at := now();
-  end if;
-
   return new;
 end;
-$$;
+$;
+
+create or replace function public.set_accounting_journal_posted_at()
+returns trigger
+language plpgsql
+set search_path = public
+as $
+begin
+  if new.status = 'posted' and old.status is distinct from 'posted' then
+    new.posted_at := coalesce(new.posted_at, now());
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists accounting_set_journal_posted_at on public.accounting_journal_entries;
+create trigger accounting_set_journal_posted_at
+  before update of status on public.accounting_journal_entries
+  for each row execute function public.set_accounting_journal_posted_at();
 
 drop trigger if exists accounting_validate_journal_entry on public.accounting_journal_entries;
 create constraint trigger accounting_validate_journal_entry
@@ -136,8 +150,13 @@ declare
   target_entry_id uuid;
   target_shop_id uuid;
 begin
-  target_entry_id := coalesce(old.journal_entry_id, new.journal_entry_id);
-  target_shop_id := coalesce(old.shop_id, new.shop_id);
+  if tg_op = 'INSERT' then
+    target_entry_id := new.journal_entry_id;
+    target_shop_id := new.shop_id;
+  else
+    target_entry_id := old.journal_entry_id;
+    target_shop_id := old.shop_id;
+  end if;
 
   select status into current_status
   from public.accounting_journal_entries
@@ -145,6 +164,10 @@ begin
 
   if current_status in ('posted', 'void') then
     raise exception 'Lines on posted or void journal entries cannot be changed.';
+  end if;
+
+  if current_status in ('posted', 'void') then
+    raise exception 'Cannot add lines to a posted or void journal entry.';
   end if;
 
   if tg_op = 'DELETE' then
@@ -156,7 +179,7 @@ $$;
 
 drop trigger if exists accounting_lock_posted_journal_lines on public.accounting_journal_lines;
 create trigger accounting_lock_posted_journal_lines
-  before update or delete on public.accounting_journal_lines
+  before insert or update or delete on public.accounting_journal_lines
   for each row execute function public.prevent_accounting_posted_line_changes();
 
 create or replace function public.prevent_accounting_posted_entry_changes()
