@@ -11,7 +11,7 @@ const hiddenPages = [{ key: "profile", path: "/profile" }];
 
 function NavItem({ item, compact = false, t, onClick }) {
   const Icon = item.icon;
-  const label = item.label || t(item.key);
+  const label = item.label ? t(item.label) : t(item.key);
   return <NavLink to={item.path} onClick={onClick} title={compact ? label : undefined} className={({ isActive }) => ["group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200", compact ? "justify-center px-2" : "", isActive ? "bg-blue-50 text-blue-700 shadow-sm" : "text-slate-600 hover:-translate-y-0.5 hover:bg-slate-100 hover:text-slate-950"].join(" ")}><Icon className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110" />{!compact && <span className="truncate">{label}</span>}{compact && <span className="pointer-events-none absolute left-full z-50 ml-3 hidden whitespace-nowrap rounded-lg bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-white shadow-xl group-hover:block">{label}</span>}</NavLink>;
 }
 
