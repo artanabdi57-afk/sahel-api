@@ -96,7 +96,43 @@ const somali = {
   settingsIntro: "Akoon, muuqaal, luqad, iyo faahfaahinta dukaanka.",
   loggedEmail: "Email-ka lagu galay",
   shopId: "Aqoonsiga Dukaanka",
-  notAvailable: "Lama hayo"
+  notAvailable: "Lama hayo",
+
+  // Shared interface labels used across all business dashboards
+  "Dashboard": "Guudmar", "Inventory": "Kaydka Alaabta", "New Sale": "Iib Cusub",
+  "Credits": "Daymaha", "Orders": "Dalabaadka", "Expenses": "Kharashaadka",
+  "Reports": "Warbixinnada", "Settings": "Dejinta", "Members": "Xubnaha",
+  "Check-ins": "Diiwaangelinta Imaanshaha", "Payments": "Lacag-bixinnada",
+  "Staff": "Shaqaalaha", "Classes": "Fasallada", "Students": "Ardayda",
+  "Teachers": "Macallimiinta", "Attendance": "Xaadirinta", "Fees": "Khidmadaha",
+  "Exams": "Imtixaannada", "Patients": "Bukaanada", "Appointments": "Ballamaha",
+  "Doctors & Staff": "Dhakhaatiirta iyo Shaqaalaha", "Pharmacy": "Farmashiyaha",
+  "Laboratory": "Shaybaarka", "Billing": "Biilasha", "Attendance Devices": "Qalabka Xaadirinta",
+  "Your business": "Ganacsigaaga", "Business workspace": "Goobta Shaqada Ganacsiga",
+  "Close menu": "Xir liiska", "Expand sidebar": "Ballaarin dhinaca",
+  "Collapse sidebar": "Yaree dhinaca", "Currency": "Lacagta",
+  "US Dollar": "Doolarka Maraykanka", "Somali Shilling": "Shilinka Soomaaliga",
+  "Save": "Kaydi", "Cancel": "Jooji", "Search": "Raadi",
+  "Loading...": "Waa la soo rarayaa...", "No data yet": "Weli xog ma jirto",
+  "No results found": "Wax natiijo ah lama helin", "Actions": "Hawlaha",
+  "Status": "Xaaladda", "Date": "Taariikh", "Name": "Magac", "Phone": "Telefoon",
+  "Location": "Goobta", "Total": "Wadar", "Paid": "La bixiyay",
+  "Remaining": "Hadhay", "Cash": "Kaash", "Credit": "Dayn",
+  "Product": "Alaab", "Quantity": "Tiro", "Price": "Qiime", "Add": "Ku dar",
+  "Delete": "Tirtir", "Edit": "Wax ka beddel", "View": "Eeg", "Create": "Abuur",
+  "Update": "Cusboonaysii", "Confirm": "Xaqiiji", "Download": "Soo dejiso",
+  "Print": "Daabac", "Today": "Maanta", "This month": "Bishan",
+  "This week": "Toddobaadkan", "Active": "Firfircoon", "Pending": "Sugaya",
+  "Completed": "Dhammaystiran", "Overdue": "Waqtigii dhaafay",
+  "Paid in full": "Si buuxda loo bixiyay", "Partially paid": "Qayb laga bixiyay",
+  "My Shops": "Dukaamadayda", "Your Shop": "Dukaankaaga", "Add Shop": "Ku dar Dukaan",
+  "Shop Details": "Faahfaahinta Dukaanka", "Login Details": "Faahfaahinta Gelitaanka",
+  "Appearance": "Muuqaalka", "Language": "Luqadda", "Light": "Iftiin", "Dark": "Madow",
+  "Create Shop": "Abuur Dukaan", "New Shop Details": "Faahfaahinta Dukaanka Cusub",
+  "Shop name": "Magaca Dukaanka", "Shop phone number": "Telefoonka Dukaanka",
+  "Add Staff": "Ku dar Shaqaale", "Create Login": "Abuur Gelitaan", "Switch": "Beddel",
+  "Delete shop": "Tirtir Dukaanka"
+
 };
 
 const arabic = {
