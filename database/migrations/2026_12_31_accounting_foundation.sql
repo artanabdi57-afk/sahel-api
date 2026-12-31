@@ -87,7 +87,7 @@ create or replace function public.validate_accounting_journal_entry()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $$
 declare
   line_count integer;
   debit_total numeric(18, 2);
@@ -119,7 +119,7 @@ create or replace function public.set_accounting_journal_posted_at()
 returns trigger
 language plpgsql
 set search_path = public
-as $
+as $$
 begin
   if new.status = 'posted' and old.status is distinct from 'posted' then
     new.posted_at := coalesce(new.posted_at, now());
